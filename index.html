@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Time Tools</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+    .section {
+      margin: 30px 0;
+      padding: 20px;
+      border: 2px solid #444;
+      border-radius: 15px;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 5px;
+      border: none;
+      border-radius: 8px;
+      background: #444;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #666;
+    }
+    input {
+      padding: 10px;
+      width: 80px;
+      text-align: center;
+      border-radius: 8px;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>Time Tools: Real Time, Timer & Stopwatch</h1>
+
+  <!-- REAL TIME CLOCK -->
+  <div class="section">
+    <h2>Realtid</h2>
+    <h1 id="clock">00:00:00</h1>
+  </div>
+
+  <!-- TIMER -->
+  <div class="section">
+    <h2>Timer</h2>
+    <input type="number" id="timerInput" placeholder="sek" />
+    <button onclick="startTimer()">Starta</button>
+    <button onclick="stopTimer()">Stoppa</button>
+    <h1 id="timerDisplay">0</h1>
+  </div>
+
+  <!-- STOPWATCH -->
+  <div class="section">
+    <h2>Stopwatch</h2>
+    <h1 id="stopwatch">00:00.00</h1>
+    <button onclick="startStopwatch()">Start</button>
+    <button onclick="stopStopwatch()">Stop</button>
+    <button onclick="resetStopwatch()">Reset</button>
+  </div>
+
+<script>
+  // REAL TIME
+  function updateClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2, '0');
+    const m = String(now.getMinutes()).padStart(2, '0');
+    const s = String(now.getSeconds()).padStart(2, '0');
+    document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+  }
+  setInterval(updateClock, 1000);
+
+  // TIMER
+  let timerInterval;
+  let remaining;
+
+  function startTimer() {
+    stopTimer();
+    remaining = parseInt(document.getElementById('timerInput').value) || 0;
+    document.getElementById('timerDisplay').textContent = remaining;
+    timerInterval = setInterval(() => {
+      remaining--;
+      document.getElementById('timerDisplay').textContent = remaining;
+      if (remaining <= 0) stopTimer();
+    }, 1000);
+  }
+
+  function stopTimer() {
+    clearInterval(timerInterval);
+  }
+
+  // STOPWATCH
+  let swInterval;
+  let ms = 0;
+
+  function updateStopwatch() {
+    ms++;
+    let totalSeconds = Math.floor(ms / 100);
+    let minutes = Math.floor(totalSeconds / 60);
+    let seconds = totalSeconds % 60;
+    let millis = ms % 100;
+    document.getElementById('stopwatch').textContent =
+      `${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}.${String(millis).padStart(2,'0')}`;
+  }
+
+  function startStopwatch() {
+    stopStopwatch();
+    swInterval = setInterval(updateStopwatch, 10);
+  }
+
+  function stopStopwatch() {
+    clearInterval(swInterval);
+  }
+
+  function resetStopwatch() {
+    stopStopwatch();
+    ms = 0;
+    document.getElementById('stopwatch').textContent = "00:00.00";
+  }
+</script>
+
+</body>
+</html>
